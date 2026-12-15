@@ -1,0 +1,38 @@
+MELHORIAS DO APP CONTROL ---
+
+O bloco de notas vai servir de fato, apenas como anotação, e ao apertar no botão adicionar e colocar o que foi gasto, meio que migrar com o bloco de notas e aparecer la o que foi e o valor, so pra ter uma nocao.
+
+no adicionar, quando a pessoa colocar o que foi, ao escrever o tipo, a categoria tentar atualizar automaticamente para o tipo do que foi esrito.
+
+
+
+
+onde tem uma parte de cartão de credito, deveria ficar la no topo, onde tem (resumo, cartões e afins), sem ter um campo só pra isso, e ao apertar la emm cima em cartão, aparecer pra adicionar um, e caso já tenha o que foi cadastrado, continuar com as mesmas funcionalidades que tinha no campo do cartão de credito.
+
+
+
+
+
+ao colocar salario, quando você vai no adicionar, coloca alguma compra, ela desconta automaticamente do saldo (salario), não deveria ter uma opção onde no final você totalize com os gastos e lance, pra não ir descontando do salario?
+
+
+
+
+ao adicionar alguma compra, quando vou colocar a opção de cartão (ainda n tinha cadastrado), a pessoa vai cadastrar e depois sai da pagina e tem que colocar de novo a compra, mudar para conseguir cadastrar e voltar para a compra, sem perder e quando adiciona também uma compra, caso a pessoa não especifique o que foi a compra, na categoria ficar em outros, e ter a opção de pagamentos agendados em categoria tb. 
+
+alterar também a opção, eu fiz uma compra parcelada, caso a pessoa erre a quantidade de parcelas, a pessoa conseguir alterar a parcela e corrigir.
+
+
+ao excluir a compra que foi adicionada, quando aperto pra excluir, conseguir excluir automaticamente tb do bloco de notas.
+
+no bloco de notas, quando a pessoa colocar um extra, vai aparecer como entrada e vai mostrar um + extra, quando ocorrer isso, teria como deixar o valor na cor verde e quando o valor sair, vermelho.
+
+ao colocar na opção entrada, e selecionar a caixinha (presente), ai se a pessoa for receber o presente so no dia 20, e colocar na data do dia 20, so contabilizar esse dinheiro como (entrou), na respectiva data.
+
+na área do resgate, eu coloquei um valor e depois resgatei, e ainda assim o valor ficou salvo la mesmo eu tendo resgatado, mudar isso, e ao fazer resgate, ter uma amostra do valor que se tem, para ter nocao e ao resgatar, mostrar o valor que ficou após resgate.
+
+
+
+ao entrar no app, não ter essa opção de escolher a cor, quando entrar ter uma cor padrão, e dentro ao mexer no app, você conseguir escolher uma cor que quer (a paleta) e ao escolher, conseguir mudar para claro e escuro tipo um RGBA.
+
+
