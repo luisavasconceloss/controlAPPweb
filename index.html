@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Control</title>
+<script>try{var r=document.documentElement;r.dataset.perfil=localStorage.getItem('perfil')||'f';r.dataset.tom=localStorage.getItem('tom')||'escuro';r.dataset.theme=r.dataset.tom==='claro'?'light':'dark'}catch(e){}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#381A4B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Control">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button id="prev" aria-label="Mês anterior">‹</button>
+    <button class="month" id="mes" aria-label="Escolher mês"></button>
+    <button id="next" aria-label="Próximo mês">›</button>
+  </div>
+
+  <div class="hero" id="heroCard">
+    <div class="hero-top">
+      <small>Saldo do mês</small>
+      <button type="button" class="eye-btn" id="toggleEye" aria-label="Ocultar valores" aria-pressed="false" title="Ocultar valores">
+        <svg id="eyeIconOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg id="eyeIconClosed" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>
+      </button>
+    </div>
+    <div class="big num" id="saldo">R$ 0,00</div>
+    <div class="row2">
+      <div><span>Entrou</span><b class="num" id="ent">R$ 0,00</b></div>
+      <div><span>Saiu</span><b class="num" id="sai">R$ 0,00</b></div>
+    </div>
+    <div class="hero-meta" id="heroMeta" style="display:none">
+      <div class="hm-top"><span>Meta de gastos</span><b class="num" id="heroMetaTxt"></b></div>
+      <div class="hm-bar"><i id="heroMetaBar"></i></div>
+      <div class="hm-sub" id="heroMetaSub"></div>
+    </div>
+  </div>
+
+  <div class="chips">
+    <button data-aj="resumo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>Resumo</button>
+    <button data-aj="salario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>Salário</button>
+    <button data-aj="cartoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/><line x1="6" x2="10" y1="15" y2="15"/></svg>Cartões</button>
+    <button data-aj="reserva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg>Reserva</button>
+    <button data-aj="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Meta</button>
+    <button data-aj="fixos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>Fixos</button>
+    <button data-aj="backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>Backup</button>
+  </div>
+  <div class="nuvem">Dados salvos neste aparelho · faça backup regularmente</div>
+  <div class="prefs">
+    <div class="dots"><button data-perfil="f" aria-label="Roxo"><i class="sw f"></i></button><button data-perfil="m" aria-label="Azul"><i class="sw m"></i></button></div>
+    <button class="tgl" id="tgl" role="switch" aria-checked="false"><span>Modo claro</span><i></i></button>
+  </div>
+
+  <div class="sec-wrap" data-sec="notas">
+    <div class="sec-toggle" role="button" tabindex="0" aria-expanded="true" aria-controls="secBodyNotas">
+      <h2>Bloco de notas</h2>
+      <span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+    </div>
+    <div class="sec-body" id="secBodyNotas">
+      <div class="card">
+        <div class="notas-tip">Anotações livres do mês — tudo que você salvar em <b>+ Adicionar</b> aparece aqui automaticamente.</div>
+        <input class="flt-in" id="buscaNotas" placeholder="Buscar nas anotações..." autocomplete="off" style="margin-bottom:10px;background:var(--soft);border-color:transparent">
+        <div id="notasBuscaRes"></div>
+        <textarea id="notas" rows="6" placeholder="Suas anotações livres do mês...&#10;Ex.: lembrar de pagar internet, ideias, lembretes"></textarea>
+        <button class="cancel" id="limpar" style="margin-top:6px">Limpar bloco</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-wrap" data-sec="cats">
+    <div class="sec-toggle" role="button" tabindex="0" aria-expanded="true" aria-controls="secBodyCats">
+      <h2>Para onde foi o dinheiro</h2>
+      <span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+    </div>
+    <div class="sec-body" id="secBodyCats">
+      <div class="card" id="cats"></div>
+    </div>
+  </div>
+
+  <div class="sec-wrap" data-sec="lancamentos">
+    <div class="sec-toggle" role="button" tabindex="0" aria-expanded="true" aria-controls="secBodyLancamentos">
+      <h2>Lançamentos</h2>
+      <span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+    </div>
+    <div class="sec-body" id="secBodyLancamentos">
+      <div class="flt-bar" id="fltBar">
+        <input class="flt-in" id="buscaLanc" placeholder="Buscar por descrição, categoria ou cartão..." autocomplete="off">
+        <div class="flt-pills" id="fltPills"><button type="button" data-f="all" class="on">Todos</button><button type="button" data-f="out">Gastos</button><button type="button" data-f="in">Entradas</button><button type="button" data-f="sv">Guardado</button></div>
+      </div>
+      <div id="lista"></div>
+    </div>
+  </div>
+</div>
+
+<button class="fab" id="abrir">+ Adicionar</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dlg">
+  <div class="seg">
+    <button type="button" id="tGasto" class="on">Gasto</button>
+    <button type="button" id="tEntrada">Entrada</button>
+    <button type="button" id="tGuardar">Guardar</button>
+    <button type="button" id="tResgatar">Resgatar</button>
+  </div>
+  <label for="valor">Quanto?</label>
+  <input id="valor" inputmode="decimal" placeholder="0,00" autocomplete="off">
+  <label for="desc" id="descLbl">O que foi?</label>
+  <input id="desc" placeholder="Ex.: almoço, ônibus, salário" autocomplete="off">
+  <div class="two">
+    <div><label id="catLbl">Categoria</label><div class="cat-dd" id="catDd"><input type="hidden" id="cat"><button type="button" class="cat-btn" id="catBtn" aria-haspopup="listbox" aria-expanded="false"><span class="cb-l" id="catVal"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button><div class="cat-menu" id="catMenu" role="listbox"></div></div></div>
+    <div><label for="data">Data</label><input type="date" id="data"></div>
+  </div>
+  <div id="cartaoSelectBox" style="display:none">
+    <label id="cartaoLbl">Forma de pagamento / Cartão</label>
+    <div class="cat-dd" id="cartaoDd">
+      <input type="hidden" id="cartaoSel" value="">
+      <button type="button" class="cat-btn" id="cartaoBtn" aria-haspopup="listbox" aria-expanded="false">
+        <span class="cb-l" id="cartaoVal"></span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="cat-menu" id="cartaoMenu" role="listbox"></div>
+    </div>
+  </div>
+  <div id="parcBox">
+    <label for="parc">Parcelas (deixe vazio se for à vista)</label>
+    <input type="text" id="parc" inputmode="numeric" pattern="[0-9]*" placeholder="Ex.: 2, 3, 10..." autocomplete="off">
+    <div class="hint" id="parcHint"></div>
+  </div>
+  <div id="svModeBox" style="display:none">
+    <label>Como registrar no mês?</label>
+    <div class="sv-mode" id="svModeBtns">
+      <button type="button" data-sv="direto" class="on">Só guardar<span>Não soma no saldo do mês</span></button>
+      <button type="button" data-sv="saldo">Somar ao saldo<span>Entra no saldo e reserva</span></button>
+    </div>
+  </div>
+  <div class="edit-note" id="editParcNote" style="display:none"></div>
+  <button class="save" id="salvar">Salvar</button>
+  <button class="cancel" id="fechar">Cancelar</button>
+</dialog>
+
+<dialog id="dlgMes">
+  <div class="mp-top"><button id="mpPrev" aria-label="Ano anterior">‹</button><input id="mpAno" type="number" inputmode="numeric" min="1900" max="2200" aria-label="Ano"><button id="mpNext" aria-label="Próximo ano">›</button></div>
+  <div class="mp-grid" id="mpGrid"></div>
+  <button class="cancel" id="mpHoje">Ir para o mês de hoje</button>
+</dialog>
+
+<dialog id="dlgBV">
+  <h2 style="margin:0 0 6px">Bem-vindo(a)!</h2>
+  <p class="aj-p">Escolha a cor do seu app. Você pode mudar depois, pelas bolinhas no topo.</p>
+  <div class="cores"><button data-perfil="f" aria-label="Roxo"><i class="sw f"></i></button><button data-perfil="m" aria-label="Azul"><i class="sw m"></i></button></div>
+</dialog>
+
+<dialog id="dlgAj">
+  <div class="seg"><button type="button" data-t="resumo">Resumo</button><button type="button" data-t="salario">Salário</button><button type="button" data-t="cartoes">Cartões</button><button type="button" data-t="reserva">Reserva</button><button type="button" data-t="metas">Meta</button><button type="button" data-t="fixos">Fixos</button><button type="button" data-t="backup">Backup</button></div>
+  <div id="ajBody"></div>
+  <button class="cancel" id="ajFechar">Fechar</button>
+</dialog>
+
+<dialog id="dlgFatura">
+  <div id="faturaBody"></div>
+  <button class="cancel" id="faturaFechar">Fechar</button>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
