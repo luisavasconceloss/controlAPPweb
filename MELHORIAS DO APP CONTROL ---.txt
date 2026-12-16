@@ -18,21 +18,19 @@ ao colocar salario, quando você vai no adicionar, coloca alguma compra, ela des
 
 
 
-ao adicionar alguma compra, quando vou colocar a opção de cartão (ainda n tinha cadastrado), a pessoa vai cadastrar e depois sai da pagina e tem que colocar de novo a compra, mudar para conseguir cadastrar e voltar para a compra, sem perder e quando adiciona também uma compra, caso a pessoa não especifique o que foi a compra, na categoria ficar em outros, e ter a opção de pagamentos agendados em categoria tb. 
+ao adicionar alguma compra, quando vou colocar a opção de cartão (ainda n tinha cadastrado), a pessoa vai cadastrar e depois sai da pagina e tem que colocar de novo a compra, mudar para conseguir cadastrar e voltar para a compra, sem perder e quando adiciona também uma compra, caso a pessoa não especifique o que foi a compra, na categoria ficar em outros, e ter a opção de pagamentos agendados em categoria tb.  (ok)
 
-alterar também a opção, eu fiz uma compra parcelada, caso a pessoa erre a quantidade de parcelas, a pessoa conseguir alterar a parcela e corrigir.
+alterar também a opção, eu fiz uma compra parcelada, caso a pessoa erre a quantidade de parcelas, a pessoa conseguir alterar a parcela e corrigir. (ok)
 
 
-ao excluir a compra que foi adicionada, quando aperto pra excluir, conseguir excluir automaticamente tb do bloco de notas.
+ao excluir a compra que foi adicionada, quando aperto pra excluir, conseguir excluir automaticamente tb do bloco de notas. (ok)
 
-no bloco de notas, quando a pessoa colocar um extra, vai aparecer como entrada e vai mostrar um + extra, quando ocorrer isso, teria como deixar o valor na cor verde e quando o valor sair, vermelho.
+no bloco de notas, quando a pessoa colocar um extra, vai aparecer como entrada e vai mostrar um + extra, quando ocorrer isso, teria como deixar o valor na cor verde e quando o valor sair, vermelho. (ok)
 
-ao colocar na opção entrada, e selecionar a caixinha (presente), ai se a pessoa for receber o presente so no dia 20, e colocar na data do dia 20, so contabilizar esse dinheiro como (entrou), na respectiva data.
+ao colocar na opção entrada, e selecionar a caixinha (presente), ai se a pessoa for receber o presente so no dia 20, e colocar na data do dia 20, so contabilizar esse dinheiro como (entrou), na respectiva data. (OK)
 
 na área do resgate, eu coloquei um valor e depois resgatei, e ainda assim o valor ficou salvo la mesmo eu tendo resgatado, mudar isso, e ao fazer resgate, ter uma amostra do valor que se tem, para ter nocao e ao resgatar, mostrar o valor que ficou após resgate.
+(os 100 fica no saldo do mês, e não deve ficar no saldo do mês,, ele tem que ficar la apenas na reserva ou investido, como se fosse um dinheiro em off). (OK)
 
 
-
-ao entrar no app, não ter essa opção de escolher a cor, quando entrar ter uma cor padrão, e dentro ao mexer no app, você conseguir escolher uma cor que quer (a paleta) e ao escolher, conseguir mudar para claro e escuro tipo um RGBA.
-
-
+ao entrar no app, não ter essa opção de escolher a cor, quando entrar ter uma cor padrão, e dentro ao mexer no app, você conseguir escolher uma cor que quer (a paleta) e ao escolher, conseguir mudar para claro e escuro tipo um RGBA. (Ok)

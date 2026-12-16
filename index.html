@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Control</title>
-<script>try{var r=document.documentElement;r.dataset.perfil=localStorage.getItem('perfil')||'f';r.dataset.tom=localStorage.getItem('tom')||'escuro';r.dataset.theme=r.dataset.tom==='claro'?'light':'dark'}catch(e){}</script>
+<script>try{var r=document.documentElement,c=localStorage.getItem('cor_app'),t=localStorage.getItem('tom');if(!c){c='#FFFFFF';t=t||'claro'}else{t=t||'escuro'}r.dataset.tom=t;r.dataset.theme=t==='claro'?'light':'dark';r.style.setProperty('--custom-cor',c)}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#381A4B">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Control">
@@ -55,22 +55,70 @@
   </div>
   <div class="nuvem">Dados salvos neste aparelho · faça backup regularmente</div>
   <div class="prefs">
-    <div class="dots"><button data-perfil="f" aria-label="Roxo"><i class="sw f"></i></button><button data-perfil="m" aria-label="Azul"><i class="sw m"></i></button></div>
+    <div class="color-ctrl" id="colorCtrl">
+      <button type="button" class="pal-btn" id="btnPaleta" aria-expanded="false" aria-controls="palPanel">
+        <span class="pal-swatch" id="palSwatch"></span>
+        <span>Cor do app</span>
+      </button>
+      <div class="pal-panel" id="palPanel" hidden>
+        <div class="pal-row-top">
+          <label class="pal-pick-wrap" for="corPicker">
+            <input type="color" id="corPicker" value="#FFFFFF" aria-label="Escolher cor na paleta">
+            <span>Paleta livre</span>
+          </label>
+          <span class="pal-rgba-txt" id="palRgbaTxt">rgba(255, 255, 255, 1)</span>
+        </div>
+        <div class="pal-presets" id="palPresets">
+          <button type="button" data-cor="#7C3AED" style="background:#7C3AED" aria-label="Roxo"></button>
+          <button type="button" data-cor="#0F6AB4" style="background:#0F6AB4" aria-label="Azul"></button>
+          <button type="button" data-cor="#0E8A5F" style="background:#0E8A5F" aria-label="Verde"></button>
+          <button type="button" data-cor="#D946EF" style="background:#D946EF" aria-label="Magenta"></button>
+          <button type="button" data-cor="#E11D48" style="background:#E11D48" aria-label="Rosa"></button>
+          <button type="button" data-cor="#EA580C" style="background:#EA580C" aria-label="Laranja"></button>
+          <button type="button" data-cor="#0D9488" style="background:#0D9488" aria-label="Turquesa"></button>
+          <button type="button" data-cor="#475569" style="background:#475569" aria-label="Grafite"></button>
+        </div>
+        <div class="pal-alpha-row">
+          <label for="corAlpha">Intensidade (RGBA): <b id="palAlphaVal">100%</b></label>
+          <input type="range" id="corAlpha" min="0.35" max="1" step="0.01" value="1">
+        </div>
+        <div class="pal-mode-row">
+          <span>Tom da cor</span>
+          <div class="pal-mode-seg" id="palModeSeg">
+            <button type="button" data-tom="escuro">Escuro</button>
+            <button type="button" data-tom="claro" class="on">Claro</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <button class="tgl" id="tgl" role="switch" aria-checked="false"><span>Modo claro</span><i></i></button>
   </div>
 
   <div class="sec-wrap" data-sec="notas">
     <div class="sec-toggle" role="button" tabindex="0" aria-expanded="true" aria-controls="secBodyNotas">
-      <h2>Bloco de notas</h2>
-      <span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+      <h2 id="notasSecTitle">Bloco de notas</h2>
+      <div class="sec-head-acts">
+        <button type="button" class="notas-switch-btn" id="toggleNotasMode" aria-label="Alternar para anotações livres">Anotações livres →</button>
+        <span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </div>
     </div>
     <div class="sec-body" id="secBodyNotas">
       <div class="card">
-        <div class="notas-tip">Anotações livres do mês — tudo que você salvar em <b>+ Adicionar</b> aparece aqui automaticamente.</div>
-        <input class="flt-in" id="buscaNotas" placeholder="Buscar nas anotações..." autocomplete="off" style="margin-bottom:10px;background:var(--soft);border-color:transparent">
-        <div id="notasBuscaRes"></div>
-        <textarea id="notas" rows="6" placeholder="Suas anotações livres do mês...&#10;Ex.: lembrar de pagar internet, ideias, lembretes"></textarea>
-        <button class="cancel" id="limpar" style="margin-top:6px">Limpar bloco</button>
+        <div id="notasModoHistorico">
+          <div class="notas-tip">Histórico do mês — tudo que você salvar em <b>+ Adicionar</b> aparece aqui (verde = entrada, vermelho = saída).</div>
+          <input class="flt-in" id="buscaNotas" placeholder="Buscar nos registros..." autocomplete="off" style="margin-bottom:10px;background:var(--soft);border-color:transparent">
+          <div id="notasBuscaRes"></div>
+          <div class="notas-editor">
+            <div class="notas-hl" id="notasHl" aria-hidden="true"></div>
+            <textarea id="notas" rows="6" spellcheck="false" placeholder="Entradas e saídas do mês aparecem aqui automaticamente..."></textarea>
+          </div>
+          <button class="cancel" id="limpar" style="margin-top:6px">Limpar bloco</button>
+        </div>
+        <div id="notasModoLivres" style="display:none">
+          <div class="notas-tip">Espaço só seu — nada que você lançar em <b>+ Adicionar</b> entra aqui. Escreva o que quiser.</div>
+          <textarea id="notasLivres" rows="6" spellcheck="false" placeholder="Escreva lembretes, ideias, listas ou metas pessoais..."></textarea>
+          <button class="cancel" id="limparLivres" style="margin-top:6px">Limpar anotações</button>
+        </div>
       </div>
     </div>
   </div>
@@ -112,6 +160,10 @@
   </div>
   <label for="valor">Quanto?</label>
   <input id="valor" inputmode="decimal" placeholder="0,00" autocomplete="off">
+  <div class="rs-avail-box" id="rsAvailBox" style="display:none">
+    <div><small>Disponível guardado (Reserva + Investimento)</small><b class="num" id="rsAvailVal">R$ 0,00</b></div>
+    <div class="rs-avail-sub" id="rsAvailSub"></div>
+  </div>
   <label for="desc" id="descLbl">O que foi?</label>
   <input id="desc" placeholder="Ex.: almoço, ônibus, salário" autocomplete="off">
   <div class="two">
@@ -130,32 +182,32 @@
     </div>
   </div>
   <div id="parcBox">
-    <label for="parc">Parcelas (deixe vazio se for à vista)</label>
+    <label for="parc" id="parcLbl">Parcelas (deixe vazio se for à vista)</label>
     <input type="text" id="parc" inputmode="numeric" pattern="[0-9]*" placeholder="Ex.: 2, 3, 10..." autocomplete="off">
     <div class="hint" id="parcHint"></div>
-  </div>
-  <div id="svModeBox" style="display:none">
-    <label>Como registrar no mês?</label>
-    <div class="sv-mode" id="svModeBtns">
-      <button type="button" data-sv="direto" class="on">Só guardar<span>Não soma no saldo do mês</span></button>
-      <button type="button" data-sv="saldo">Somar ao saldo<span>Entra no saldo e reserva</span></button>
-    </div>
   </div>
   <div class="edit-note" id="editParcNote" style="display:none"></div>
   <button class="save" id="salvar">Salvar</button>
   <button class="cancel" id="fechar">Cancelar</button>
 </dialog>
 
+<dialog id="dlgQuickCard">
+  <h3 style="margin:0 0 6px;font:800 19px 'Bricolage Grotesque',sans-serif">Cadastrar cartão de crédito</h3>
+  <p class="aj-p">Cadastre o cartão e volte direto para finalizar a compra que você estava preenchendo.</p>
+  <label for="qcNome">Nome do cartão</label>
+  <input id="qcNome" placeholder="Ex.: Nubank, Inter" autocomplete="off">
+  <div class="two">
+    <div><label for="qcFech">Dia de fechamento <small>(opcional)</small></label><input id="qcFech" type="number" min="1" max="31" placeholder="Ex.: 16" inputmode="numeric"></div>
+    <div><label for="qcVenc">Dia de pagamento</label><input id="qcVenc" type="number" min="1" max="31" value="10" inputmode="numeric"></div>
+  </div>
+  <button type="button" class="save" id="qcSalvar">Salvar cartão e voltar</button>
+  <button type="button" class="cancel" id="qcCancelar">Voltar sem cadastrar</button>
+</dialog>
+
 <dialog id="dlgMes">
   <div class="mp-top"><button id="mpPrev" aria-label="Ano anterior">‹</button><input id="mpAno" type="number" inputmode="numeric" min="1900" max="2200" aria-label="Ano"><button id="mpNext" aria-label="Próximo ano">›</button></div>
   <div class="mp-grid" id="mpGrid"></div>
   <button class="cancel" id="mpHoje">Ir para o mês de hoje</button>
-</dialog>
-
-<dialog id="dlgBV">
-  <h2 style="margin:0 0 6px">Bem-vindo(a)!</h2>
-  <p class="aj-p">Escolha a cor do seu app. Você pode mudar depois, pelas bolinhas no topo.</p>
-  <div class="cores"><button data-perfil="f" aria-label="Roxo"><i class="sw f"></i></button><button data-perfil="m" aria-label="Azul"><i class="sw m"></i></button></div>
 </dialog>
 
 <dialog id="dlgAj">
