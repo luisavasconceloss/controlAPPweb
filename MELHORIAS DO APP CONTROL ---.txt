@@ -34,3 +34,19 @@ na área do resgate, eu coloquei um valor e depois resgatei, e ainda assim o val
 
 
 ao entrar no app, não ter essa opção de escolher a cor, quando entrar ter uma cor padrão, e dentro ao mexer no app, você conseguir escolher uma cor que quer (a paleta) e ao escolher, conseguir mudar para claro e escuro tipo um RGBA. (Ok)
+
+
+
+
+mudanças novas ----
+
+melhorar a cor do vermelho e verde, quando entra e sai algo no bloco de notas.
+e ficar de uma forma melhor, exemplo, entrou uber, ai fica UBER na cor normal e o valor em VERMELHO porque saiu 
+se for exemplo, algo que entrou, o nome fica normal e o valor na cor verde ou vermelha 
+
+
+quando estou colocando em adicionar, coloco algo e boto debito..
+ai vou adiciono outra coisa, e coloco credito, ao colocar credito no outro, o que era debito sai, não fixa realmente fixo no qual você seleciona, se coloco outra coisa no debito, o de credito some. 
+
+
+ao invés de ter o nome ADICIONAR, melhor ter apenas um + com borda, e de acordo com o tema que for escolhido. 
