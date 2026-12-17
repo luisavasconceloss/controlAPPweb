@@ -3,8 +3,8 @@
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  --in: #0E8A5F;
-  --out: #D2493F;
+  --in: #0F5429;
+  --out: #A40202;
   --custom-cor: #FFFFFF;
   --on: #13201D;
   --btn: #1F2937;
@@ -29,8 +29,8 @@
     --mute: #8FA39D;
     --line: #2A2140;
     --soft: #231B36;
-    --in: #3FCB97;
-    --out: #F07A70;
+    --in: #34D399;
+    --out: #FF6B6B;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3);
     color-scheme: dark;
   }
@@ -43,8 +43,8 @@
   --mute: #8FA39D;
   --line: #2A2140;
   --soft: #231B36;
-  --in: #3FCB97;
-  --out: #F07A70;
+  --in: #34D399;
+  --out: #FF6B6B;
   --shadow: 0 1px 2px rgba(0, 0, 0, .3);
   color-scheme: dark;
 }
@@ -545,16 +545,28 @@ h2 { font: 800 19px "Bricolage Grotesque", sans-serif; margin: 32px 4px 12px; le
 /* Botão flutuante (FAB) */
 .fab {
   position: fixed;
-  right: max(16px, calc(50% - 264px));
-  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-  background: var(--lime);
-  color: var(--on);
-  border: 0;
-  border-radius: 40px;
-  padding: 17px 26px;
-  font: 700 16px Figtree, sans-serif;
-  box-shadow: 0 12px 32px rgba(37, 13, 48, .45);
+  right: max(18px, calc(50% - 262px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  color: var(--btn);
+  border: 2.5px solid var(--btn);
+  border-radius: 50%;
+  font: 700 32px/1 Figtree, sans-serif;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .22);
   cursor: pointer;
+  transition: transform .15s, background .15s, color .15s, border-color .15s;
+}
+.fab:hover {
+  background: var(--btn);
+  color: #fff;
+}
+.fab:active {
+  transform: scale(.93);
 }
 
 /* Modais e formulários */
@@ -1131,13 +1143,17 @@ textarea { line-height: 1.5; resize: vertical; }
   color: var(--mute);
   opacity: .75;
 }
+.nl-txt {
+  color: var(--ink);
+  font-weight: 500;
+}
 .nl-in {
   color: var(--in);
-  font-weight: 600;
+  font-weight: 700;
 }
 .nl-out {
   color: var(--out);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* Amostra de saldo disponível e restante no Resgate */

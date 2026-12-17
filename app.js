@@ -14,13 +14,13 @@ const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'O
 const AUTO_CAT_RULES = {
   out: [
     ["Pagamentos agendados", ["agendado", "agendada", "agendar", "programado", "programada", "debito automatico", "débito automático", "vencimento"]],
-    ["Transporte", ["uber", "99", "taxi", "onibus", "ônibus", "metro", "metrô", "gasolina", "combustivel", "combustível", "etanol", "alcool", "álcool", "estacionamento", "pedagio", "pedágio", "passagem", "brt", "vlt", "moto", "carro", "oficina", "pneu"]],
+    ["Transporte", ["uber", "99", "taxi", "táxi", "onibus", "ônibus", "metro", "metrô", "gasolina", "combustivel", "combustível", "etanol", "alcool", "álcool", "estacionamento", "pedagio", "pedágio", "passagem", "brt", "vlt", "moto", "carro", "oficina", "pneu", "seguro auto", "ipva", "licenciamento", "mecanico", "mecânico"]],
     ["Alimentação", ["almoco", "almoço", "jantar", "janta", "lanche", "ifood", "rappi", "cafe", "café", "pizza", "hamburguer", "hambúrguer", "sushi", "acai", "açaí", "sorvete", "padaria", "restaurante", "marmita", "comida", "salgado", "pastel", "coxinha", "bebida", "refrigerante", "suco", "docinho", "chocolate", "bolo"]],
-    ["Mercado", ["mercado", "supermercado", "atacadao", "atacadão", "feira", "acougue", "açougue", "hortifruti", "verdura", "fruta", "pao", "pão", "leite", "arroz", "feijao", "feijão", "compras do mes", "compras do mês", "dispensa"]],
-    ["Saúde", ["farmacia", "farmácia", "remedio", "remédio", "medicamento", "medico", "médico", "consulta", "dentista", "exame", "hospital", "clinica", "clínica", "psicologo", "psicólogo", "terapia", "academia", "suplemento", "whey", "vitamina", "oculos", "óculos"]],
-    ["Contas", ["luz", "energia", "agua", "água", "internet", "wifi", "celular", "telefone", "plano", "fatura", "boleto", "cartao", "cartão", "seguro", "imposto", "iptu", "ipva", "taxa", "assinatura", "netflix", "spotify", "icloud", "prime"]],
-    ["Moradia", ["aluguel", "condominio", "condomínio", "gas", "gás", "reforma", "moveis", "móveis", "eletro", "limpeza", "faxina", "casa", "apartamento", "manutencao", "manutenção"]],
-    ["Estudos", ["curso", "faculdade", "escola", "livro", "apostila", "caderno", "caneta", "material", "mensalidade", "ingles", "inglês", "pos", "pós", "workshop", "evento", "seminario", "seminário"]],
+    ["Mercado", ["mercado", "supermercado", "atacadao", "atacadão", "feira", "acougue", "açougue", "hortifruti", "verdura", "fruta", "pao", "pão", "leite", "arroz", "feijao", "feijão", "compras do mes", "compras do mês", "dispensa", "despensa"]],
+    ["Saúde", ["farmacia", "farmácia", "remedio", "remédio", "medicamento", "medico", "médico", "consulta", "dentista", "exame", "hospital", "clinica", "clínica", "psicologo", "psicólogo", "terapia", "academia", "treino", "pilates", "suplemento", "whey", "vitamina", "oculos", "óculos", "plano de saude", "plano de saúde", "unimed", "hapvida"]],
+    ["Contas", ["luz", "energia", "celpe", "neoenergia", "agua", "água", "compesa", "internet", "wifi", "fibra", "celular", "telefone", "vivo", "claro", "tim", "oi", "plano", "fatura", "boleto", "cartao", "cartão", "seguro", "imposto", "iptu", "taxa", "assinatura", "netflix", "spotify", "icloud", "prime", "disney", "hbo", "max", "globoplay", "youtube", "chatgpt", "google one", "streaming", "melimais"]],
+    ["Moradia", ["aluguel", "condominio", "condomínio", "gas", "gás", "reforma", "moveis", "móveis", "eletro", "limpeza", "faxina", "casa", "apartamento", "manutencao", "manutenção", "diarista"]],
+    ["Estudos", ["curso", "faculdade", "escola", "livro", "apostila", "caderno", "caneta", "material", "mensalidade", "ingles", "inglês", "pos", "pós", "ead", "uninter", "estacio", "estácio", "anhanguera", "workshop", "evento", "seminario", "seminário"]],
     ["Lazer", ["cinema", "filme", "jogo", "game", "steam", "psn", "xbox", "show", "ingresso", "bar", "cerveja", "viagem", "hotel", "pousada", "praia", "parque", "passeio", "rolê", "role", "festa", "presente"]]
   ],
   in: [
@@ -1020,6 +1020,7 @@ function criarParcelasOuItem({ v, desc, cat, base, cardId, n }) {
       desc,
       cat,
       data: itemMesKey + "-" + pad(diaItem),
+      ...(tipo === "out" ? { metodo: cardId ? "credito" : "debito" } : {}),
       ...(cardId ? { cardId } : {}),
       ...(n > 1 ? { parc: (k + 1) + "/" + n } : {})
     };
@@ -1057,7 +1058,6 @@ $("salvar").onclick = () => {
         editId = null;
         save();
         $("dlg").close();
-        ref = new Date(faturaParts[0], faturaParts[1] - 1, 1);
         render();
         showToast(n > 1 ? `Parcelamento atualizado para ${n}x` : "Lançamento atualizado");
         return;
@@ -1067,8 +1067,14 @@ $("salvar").onclick = () => {
       const upd = { ...orig, tipo, valor: Math.round(v * 100) / 100, desc, cat, data: base };
       delete upd.parc;
       delete upd.gid;
-      if (cardId) upd.cardId = cardId;
-      else delete upd.cardId;
+      if (cardId) {
+        upd.cardId = cardId;
+        upd.metodo = "credito";
+      } else {
+        delete upd.cardId;
+        if (tipo === "out") upd.metodo = "debito";
+        else delete upd.metodo;
+      }
       delete upd.somaSaldo;
       items[idx] = upd;
       espelharNoBlocoDeNotas(base.slice(0, 7), formatarLinhaNota(upd));
@@ -1094,7 +1100,6 @@ $("salvar").onclick = () => {
   });
   save();
   $("dlg").close();
-  ref = new Date(faturaParts[0], faturaParts[1] - 1, 1);
   render();
 
   if (tipo === "rs") {
@@ -1193,14 +1198,31 @@ function classificarLinhaNota(linha) {
   return "";
 }
 
+function formatarLinhaNotaHtml(linha) {
+  const cls = classificarLinhaNota(linha);
+  if (!linha) return " ";
+  if (!cls) return `<span class="nl-txt">${esc(linha)}</span>`;
+
+  // Separa prefixo opcional (+ / - / −), nome/descrição (cor normal) e valor monetário (verde ou vermelho)
+  const m = linha.match(/^(\s*[+−-]?\s*)(.*?)(\s*(?:—|-|–|:)?\s*(?:R\$\s*)?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:[.,]\d{1,2})?\s*)$/i);
+  if (m && m[2].trim()) {
+    const pref = m[1];
+    const nome = m[2];
+    const valPart = m[3];
+    const valMatch = valPart.match(/^(\s*(?:—|-|–|:)?\s*)((?:R\$\s*)?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:[.,]\d{1,2})?\s*)$/i);
+    if (valMatch) {
+      const sinal = pref.trim() ? `<span class="${cls}">${esc(pref)}</span>` : esc(pref);
+      return `${sinal}<span class="nl-txt">${esc(nome)}</span>${esc(valMatch[1])}<span class="${cls}">${esc(valMatch[2])}</span>`;
+    }
+    return `<span class="nl-txt">${esc(pref + nome)}</span><span class="${cls}">${esc(valPart)}</span>`;
+  }
+  return `<span class="${cls}">${esc(linha)}</span>`;
+}
+
 function renderNotasHighlight() {
   if (!hl || !ta) return;
   const linhas = (ta.value || "").split("\n");
-  hl.innerHTML = linhas.map(l => {
-    const cls = classificarLinhaNota(l);
-    const safe = esc(l) || " ";
-    return cls ? `<span class="${cls}">${safe}</span>` : safe;
-  }).join("\n") + ((ta.value || "").endsWith("\n") ? "\n " : "");
+  hl.innerHTML = linhas.map(l => formatarLinhaNotaHtml(l)).join("\n") + ((ta.value || "").endsWith("\n") ? "\n " : "");
   hl.scrollTop = ta.scrollTop;
 }
 
@@ -1242,8 +1264,7 @@ function renderBuscaNotas() {
   };
   $("notasBuscaRes").innerHTML = `<div style="background:var(--soft);border-radius:16px;padding:10px 12px;margin-bottom:12px">`
     + hits.map(x => {
-        const cls = classificarLinhaNota(x.line);
-        return `<div class="nl"><span class="${cls}">${esc(x.line)}</span><small>• ${fmtMes(x.mesKey)}</small></div>`;
+        return `<div class="nl"><span>${formatarLinhaNotaHtml(x.line)}</span><small>• ${fmtMes(x.mesKey)}</small></div>`;
       }).join("")
     + `</div>`;
 }
@@ -1518,10 +1539,32 @@ function renderAj() {
       + (listaFixos.length
         ? listaFixos.map(f => `<div class='aj-card' style='margin-bottom:8px'><div class='aj-card-l'><div class='aj-ico'>${icon("out", f.cat)}</div><div><b>${esc(f.desc)}</b><small>${f.cat} · dia ${f.dia}</small></div></div><div style='display:flex;align-items:center;gap:6px'><b class='num'>${brl(f.valor)}</b><button class='del' data-fx='${f.id}' aria-label='Remover'>×</button></div></div>`).join("")
         : `<div class='nl bad' style='margin-bottom:8px'>Nenhum gasto fixo ainda.</div>`)
-      + `<label for='fxd'>Nome</label><input id='fxd' placeholder='Ex.: aluguel, internet'>`
+      + `<label for='fxd'>Nome</label><input id='fxd' placeholder='Ex.: aluguel, internet' autocomplete='off'>`
       + `<div class='two'><div><label for='fxv'>Valor</label><input id='fxv' inputmode='decimal' placeholder='0,00'></div><div><label for='fxdia'>Dia do mês</label><input id='fxdia' type='number' min='1' max='31' value='5'></div></div>`
       + `<label id='fxcLbl'>Categoria</label><div class='cat-dd up' id='fxcDd'><input type='hidden' id='fxc' value='Outros'><button type='button' class='cat-btn' id='fxcBtn' aria-haspopup='listbox' aria-expanded='false'><span class='cb-l' id='fxcVal'>${icon("out", "Outros").replace("<svg ", '<svg class="ic" ')}<span>Outros</span></span><svg class='chev' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg></button><div class='cat-menu' id='fxcMenu' role='listbox'>${CATS_OUT.map(c => `<button type='button' class='cat-opt${c[1] === "Outros" ? " on" : ""}' data-v='${c[1]}' role='option'><span class='co-l'>${icon("out", c[1]).replace("<svg ", '<svg class="ic" ')}<span>${c[1]}</span></span><svg class='chk' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg></button>`).join("")}</div></div>`
       + `<button class='save' id='addFixo'>Adicionar gasto fixo</button>`;
+
+    let fixoCatManual = false;
+    const fxdEl = $("fxd");
+    const selecionarCatFixo = (catNome) => {
+      if (!$("fxc") || !$("fxcVal")) return;
+      $("fxc").value = catNome;
+      $("fxcVal").innerHTML = `${icon("out", catNome).replace("<svg ", '<svg class="ic" ')}<span>${esc(catNome)}</span>`;
+      document.querySelectorAll("#fxcMenu .cat-opt").forEach(b => b.classList.toggle("on", b.dataset.v === catNome));
+    };
+    if (fxdEl) {
+      fxdEl.oninput = () => {
+        if (fixoCatManual) return;
+        const sug = detectarCategoriaAuto(fxdEl.value, "out");
+        if (sug && sug !== $("fxc").value) {
+          selecionarCatFixo(sug);
+        }
+      };
+    }
+    const fxcMenuEl = $("fxcMenu");
+    if (fxcMenuEl) {
+      fxcMenuEl.addEventListener("click", () => { fixoCatManual = true; }, true);
+    }
   } else if (ajTab === "backup") {
     B.innerHTML = backupHTML();
   }
