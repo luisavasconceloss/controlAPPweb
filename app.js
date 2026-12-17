@@ -577,9 +577,11 @@ function render() {
   const sai = mes
     .filter(i => isItemAtivoNoSaldo(i, hojeStr) && i.tipo === "out" && !i.cardId)
     .reduce((s, i) => s + i.valor, 0);
-  $("ent").textContent = valoresOcultos ? "R$ •••••" : brl(ent);
-  $("sai").textContent = valoresOcultos ? "R$ •••••" : brl(sai);
-  $("saldo").textContent = valoresOcultos ? "R$ •••••" : brl(ent - sai);
+  const hiddenDotsHtml = '<span class="hidden-val" aria-label="Valor oculto">R$ <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span>';
+  const hiddenDotsSmHtml = '<span class="hidden-val sm" aria-label="Valor oculto">R$ <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span>';
+  $("ent").innerHTML = valoresOcultos ? hiddenDotsSmHtml : brl(ent);
+  $("sai").innerHTML = valoresOcultos ? hiddenDotsSmHtml : brl(sai);
+  $("saldo").innerHTML = valoresOcultos ? hiddenDotsHtml : brl(ent - sai);
 
   if ($("toggleEye")) {
     $("toggleEye").setAttribute("aria-pressed", valoresOcultos ? "true" : "false");
@@ -595,7 +597,7 @@ function render() {
       const pctMeta = sai / metaMensal;
       const bar = $("heroMetaBar");
       hmBox.style.display = "block";
-      $("heroMetaTxt").textContent = valoresOcultos ? "R$ ••••• de R$ •••••" : `${brl(sai)} de ${brl(metaMensal)}`;
+      $("heroMetaTxt").innerHTML = valoresOcultos ? `${hiddenDotsSmHtml} de ${hiddenDotsSmHtml}` : `${brl(sai)} de ${brl(metaMensal)}`;
       bar.style.width = `${Math.min(100, Math.round(pctMeta * 100))}%`;
       bar.className = pctMeta > 1 ? "over" : pctMeta >= 0.8 ? "warn" : "";
       $("heroMetaSub").textContent = valoresOcultos

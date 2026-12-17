@@ -1198,3 +1198,36 @@ textarea { line-height: 1.5; resize: vertical; }
   background: rgba(245, 158, 11, .16);
   color: #D97706;
 }
+
+/* Pontinhos circulares refinados para valores ocultos */
+.hidden-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22em;
+  letter-spacing: 0;
+}
+.hidden-val .dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.16em;
+  transform: translateY(0.02em);
+}
+.hidden-val .dots i {
+  display: inline-block;
+  width: 0.2em;
+  height: 0.2em;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.hidden-val.sm {
+  gap: 0.18em;
+}
+.hidden-val.sm .dots {
+  gap: 0.15em;
+  transform: translateY(0.01em);
+}
+.hidden-val.sm .dots i {
+  width: 0.22em;
+  height: 0.22em;
+}
