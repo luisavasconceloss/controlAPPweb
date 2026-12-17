@@ -18,7 +18,7 @@ const AUTO_CAT_RULES = {
     ["Alimentação", ["almoco", "almoço", "jantar", "janta", "lanche", "ifood", "rappi", "cafe", "café", "pizza", "hamburguer", "hambúrguer", "sushi", "acai", "açaí", "sorvete", "padaria", "restaurante", "marmita", "comida", "salgado", "pastel", "coxinha", "bebida", "refrigerante", "suco", "docinho", "chocolate", "bolo"]],
     ["Mercado", ["mercado", "supermercado", "atacadao", "atacadão", "feira", "acougue", "açougue", "hortifruti", "verdura", "fruta", "pao", "pão", "leite", "arroz", "feijao", "feijão", "compras do mes", "compras do mês", "dispensa", "despensa"]],
     ["Saúde", ["farmacia", "farmácia", "remedio", "remédio", "medicamento", "medico", "médico", "consulta", "dentista", "exame", "hospital", "clinica", "clínica", "psicologo", "psicólogo", "terapia", "academia", "treino", "pilates", "suplemento", "whey", "vitamina", "oculos", "óculos", "plano de saude", "plano de saúde", "unimed", "hapvida"]],
-    ["Contas", ["luz", "energia", "celpe", "neoenergia", "agua", "água", "compesa", "internet", "wifi", "fibra", "celular", "telefone", "vivo", "claro", "tim", "oi", "plano", "fatura", "boleto", "cartao", "cartão", "seguro", "imposto", "iptu", "taxa", "assinatura", "netflix", "spotify", "icloud", "prime", "disney", "hbo", "max", "globoplay", "youtube", "chatgpt", "google one", "streaming", "melimais"]],
+    ["Contas", ["luz", "energia", "celpe", "neoenergia", "agua", "água", "compesa", "internet", "internete", "wifi", "fibra", "celular", "telefone", "vivo", "claro", "tim", "oi", "plano", "fatura", "boleto", "cartao", "cartão", "seguro", "imposto", "iptu", "taxa", "assinatura", "netflix", "spotify", "icloud", "prime", "disney", "hbo", "max", "globoplay", "youtube", "chatgpt", "google one", "streaming", "melimais"]],
     ["Moradia", ["aluguel", "condominio", "condomínio", "gas", "gás", "reforma", "moveis", "móveis", "eletro", "limpeza", "faxina", "casa", "apartamento", "manutencao", "manutenção", "diarista"]],
     ["Estudos", ["curso", "faculdade", "escola", "livro", "apostila", "caderno", "caneta", "material", "mensalidade", "ingles", "inglês", "pos", "pós", "ead", "uninter", "estacio", "estácio", "anhanguera", "workshop", "evento", "seminario", "seminário"]],
     ["Lazer", ["cinema", "filme", "jogo", "game", "steam", "psn", "xbox", "show", "ingresso", "bar", "cerveja", "viagem", "hotel", "pousada", "praia", "parque", "passeio", "rolê", "role", "festa", "presente"]]
@@ -1541,10 +1541,9 @@ function renderAj() {
         : `<div class='nl bad' style='margin-bottom:8px'>Nenhum gasto fixo ainda.</div>`)
       + `<label for='fxd'>Nome</label><input id='fxd' placeholder='Ex.: aluguel, internet' autocomplete='off'>`
       + `<div class='two'><div><label for='fxv'>Valor</label><input id='fxv' inputmode='decimal' placeholder='0,00'></div><div><label for='fxdia'>Dia do mês</label><input id='fxdia' type='number' min='1' max='31' value='5'></div></div>`
-      + `<label id='fxcLbl'>Categoria</label><div class='cat-dd up' id='fxcDd'><input type='hidden' id='fxc' value='Outros'><button type='button' class='cat-btn' id='fxcBtn' aria-haspopup='listbox' aria-expanded='false'><span class='cb-l' id='fxcVal'>${icon("out", "Outros").replace("<svg ", '<svg class="ic" ')}<span>Outros</span></span><svg class='chev' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg></button><div class='cat-menu' id='fxcMenu' role='listbox'>${CATS_OUT.map(c => `<button type='button' class='cat-opt${c[1] === "Outros" ? " on" : ""}' data-v='${c[1]}' role='option'><span class='co-l'>${icon("out", c[1]).replace("<svg ", '<svg class="ic" ')}<span>${c[1]}</span></span><svg class='chk' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg></button>`).join("")}</div></div>`
+      + `<label id='fxcLbl'>Categoria</label><div class='cat-dd up' id='fxcDd'><input type='hidden' id='fxc' value='Outros' data-manual='0'><button type='button' class='cat-btn' id='fxcBtn' aria-haspopup='listbox' aria-expanded='false'><span class='cb-l' id='fxcVal'>${icon("out", "Outros").replace("<svg ", '<svg class="ic" ')}<span>Outros</span></span><svg class='chev' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg></button><div class='cat-menu' id='fxcMenu' role='listbox'>${CATS_OUT.map(c => `<button type='button' class='cat-opt${c[1] === "Outros" ? " on" : ""}' data-v='${c[1]}' role='option'><span class='co-l'>${icon("out", c[1]).replace("<svg ", '<svg class="ic" ')}<span>${c[1]}</span></span><svg class='chk' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg></button>`).join("")}</div></div>`
       + `<button class='save' id='addFixo'>Adicionar gasto fixo</button>`;
 
-    let fixoCatManual = false;
     const fxdEl = $("fxd");
     const selecionarCatFixo = (catNome) => {
       if (!$("fxc") || !$("fxcVal")) return;
@@ -1552,18 +1551,21 @@ function renderAj() {
       $("fxcVal").innerHTML = `${icon("out", catNome).replace("<svg ", '<svg class="ic" ')}<span>${esc(catNome)}</span>`;
       document.querySelectorAll("#fxcMenu .cat-opt").forEach(b => b.classList.toggle("on", b.dataset.v === catNome));
     };
+    const atualizarCatFixoPelaDesc = () => {
+      if (!$("fxc") || $("fxc").dataset.manual === "1") return;
+      const sug = detectarCategoriaAuto(fxdEl ? fxdEl.value : "", "out");
+      if (sug && sug !== $("fxc").value) {
+        selecionarCatFixo(sug);
+      }
+    };
     if (fxdEl) {
-      fxdEl.oninput = () => {
-        if (fixoCatManual) return;
-        const sug = detectarCategoriaAuto(fxdEl.value, "out");
-        if (sug && sug !== $("fxc").value) {
-          selecionarCatFixo(sug);
-        }
-      };
+      fxdEl.oninput = atualizarCatFixoPelaDesc;
+      fxdEl.onchange = atualizarCatFixoPelaDesc;
+      fxdEl.onkeyup = atualizarCatFixoPelaDesc;
     }
     const fxcMenuEl = $("fxcMenu");
     if (fxcMenuEl) {
-      fxcMenuEl.addEventListener("click", () => { fixoCatManual = true; }, true);
+      fxcMenuEl.addEventListener("click", () => { if ($("fxc")) $("fxc").dataset.manual = "1"; }, true);
     }
   } else if (ajTab === "backup") {
     B.innerHTML = backupHTML();
@@ -1697,7 +1699,8 @@ $("ajBody").onclick = e => {
       (d ? $("fxv") : $("fxd")).style.borderColor = "var(--out)";
       return;
     }
-    fixos.push({ id: "f" + Date.now(), desc: d, valor: v, dia: Math.min(31, Math.max(1, +$("fxdia").value || 1)), cat: $("fxc").value, inicio: k });
+    const catFixoFinal = ($("fxc").dataset.manual === "1" || $("fxc").value !== "Outros") ? $("fxc").value : detectarCategoriaAuto(d, "out");
+    fixos.push({ id: "f" + Date.now(), desc: d, valor: v, dia: Math.min(31, Math.max(1, +$("fxdia").value || 1)), cat: catFixoFinal, inicio: k });
     save();
     render();
     renderAj();
