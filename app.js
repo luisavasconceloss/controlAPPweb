@@ -1372,6 +1372,10 @@ function mesAnterior(k) {
   const p = k.split("-").map(Number), d = new Date(p[0], p[1] - 2, 1);
   return d.getFullYear() + "-" + pad(d.getMonth() + 1);
 }
+function mesSeguinte(k) {
+  const p = k.split("-").map(Number), d = new Date(p[0], p[1], 1);
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1);
+}
 function encerrarSalario(k) {
   const s = salarioAtual();
   if (!s) return;
@@ -1387,45 +1391,234 @@ function salarioHTML() {
     + `<div class='two'><div><label for='salv'>Valor</label><input id='salv' inputmode='decimal' placeholder='0,00' value='${s ? String(s.valor).replace(".", ",") : ""}'></div><div><label for='saldia'>Dia que recebe</label><input id='saldia' type='number' min='1' max='31' value='${s ? s.dia : 5}'></div></div><button class='save' id='salSalvar'>Salvar salário</button>`;
 }
 
+const CC_PALETTE = [
+  "#7C3AED", // Roxo
+  "#0284C7", // Azul
+  "#D97706", // Âmbar
+  "#0F5429", // Verde Control
+  "#334155", // Grafite
+  "#A40202", // Vermelho Control
+  "#DB2777"  // Rosa
+];
+
+function cardCor(c, idx = 0) {
+  if (c && c.cor && /^#[0-9a-f]{3,8}$/i.test(c.cor)) return c.cor;
+  return CC_PALETTE[idx % CC_PALETTE.length];
+}
+
+function diasAteProximoDia(diaAlvo, diaHoje, mesDias) {
+  const d = Math.min(mesDias, Math.max(1, diaAlvo));
+  if (d >= diaHoje) return d - diaHoje;
+  return (mesDias - diaHoje) + d;
+}
+
+function melhorCartaoHoje(lista) {
+  if (!lista.length) return null;
+  const now = new Date();
+  const diaHoje = now.getDate();
+  const mesDias = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  let melhor = null;
+  let melhorScore = -1;
+  lista.forEach(c => {
+    const venc = Math.min(31, Math.max(1, +c.diaVenc || 10));
+    const fech = c.diaFech ? Math.min(31, Math.max(1, +c.diaFech || 0)) : 0;
+    let score = 0;
+    if (fech > 0) {
+      const passouFech = diaHoje >= fech;
+      const dVenc = diasAteProximoDia(venc, diaHoje, mesDias);
+      score = passouFech ? dVenc + 31 : dVenc;
+    } else {
+      score = diasAteProximoDia(venc, diaHoje, mesDias);
+    }
+    if (score > melhorScore) {
+      melhorScore = score;
+      melhor = c;
+    }
+  });
+  return melhor;
+}
+
+function maskVal(txt, oculto) {
+  return oculto ? "R$ ••••" : txt;
+}
+
 function cartoesHTML() {
   const editing = editCardId ? cardById(editCardId) : null;
   if (editCardId && !editing) editCardId = null;
   const key = mkey();
+  const nextKey = mesSeguinte(key);
+  const hojeStr = hoje();
+  const diaHoje = +hojeStr.slice(8, 10);
+  const mesAtualStr = hojeStr.slice(0, 7);
+  let valoresOcultos = false;
+  try { valoresOcultos = localStorage.getItem("hero_oculto") === "1"; } catch (e) {}
 
-  const listaCartoes = cartoes.length
-    ? `<div class="cc-list" style="margin-bottom:14px">` + cartoes.map(c => {
-        const d = dadosFaturaCartao(c, key);
-        const qtd = d.lancs.length;
-        const isEditing = editing && editing.id === c.id;
-        const payBtn = d.total > 0
-          ? (d.paga
-              ? `<button type="button" class="cc-btn undo" data-undo-fatura="${c.id}" title="Desfazer pagamento da fatura">Paga ✓</button>`
-              : `<button type="button" class="cc-btn pay" data-pay-fatura="${c.id}">Pagar fatura</button>`)
-          : "";
-        return `<div class="cc-item${isEditing ? " editing" : ""}" data-sel-edit-card="${c.id}" title="Toque para editar o cartão">
-          <div class="cc-left">
-            <div class="cc-ico">${icon("out", "Cartao")}</div>
-            <div class="cc-info">
-              <div class="cc-title"><b>${esc(c.nome)}</b><small>(${d.fech ? `Fecha dia ${d.fech} · ` : ""}Vence dia ${d.venc})</small></div>
-              <div class="cc-val">Fatura atual: <b class="num">${brl(d.total)}</b>${qtd ? ` <small style="color:var(--mute)">· ${qtd} ${qtd === 1 ? "item" : "itens"}</small>` : ""}</div>
-              <div class="cc-meta"><span class="cc-badge ${d.badgeCls}">${d.badgeTxt}</span></div>
+  const mesNome = ref.toLocaleDateString("pt-BR", { month: "long" });
+  const mesCap = mesNome.charAt(0).toUpperCase() + mesNome.slice(1);
+  const nextDate = new Date(+nextKey.slice(0, 4), +nextKey.slice(5, 7) - 1, 1);
+  const nextMesAbrev = nextDate.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+  const nextMesCap = nextMesAbrev.charAt(0).toUpperCase() + nextMesAbrev.slice(1);
+
+  const dadosLista = cartoes.map((c, idx) => {
+    const d = dadosFaturaCartao(c, key);
+    const dNext = dadosFaturaCartao(c, nextKey);
+    const lim = Number(c.limite) > 0 ? Number(c.limite) : 0;
+    const usado = d.total;
+    const disp = lim > 0 ? Math.max(0, Math.round((lim - usado) * 100) / 100) : 0;
+    const pct = lim > 0 ? Math.min(100, Math.round((usado / lim) * 1000) / 10) : 0;
+    return { c, idx, d, dNext, lim, usado, disp, pct, cor: cardCor(c, idx) };
+  });
+
+  const melhor = melhorCartaoHoje(cartoes);
+  const totalFaturas = Math.round(dadosLista.reduce((s, x) => s + x.d.total, 0) * 100) / 100;
+  const qtdPagos = dadosLista.filter(x => x.d.paga && x.d.total > 0).length;
+  const temLimite = dadosLista.some(x => x.lim > 0);
+  const totalLimDisp = Math.round(dadosLista.reduce((s, x) => s + x.disp, 0) * 100) / 100;
+  const totalLim = Math.round(dadosLista.reduce((s, x) => s + x.lim, 0) * 100) / 100;
+
+  const eyeSvg = valoresOcultos
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+  const summaryHtml = `<div class="cc-ov">
+    <div class="cc-ov-head">
+      <span>Visão geral · ${mesCap}</span>
+      <button type="button" class="cc-eye" data-cc-eye="1" title="${valoresOcultos ? "Mostrar valores" : "Ocultar valores"}" aria-label="${valoresOcultos ? "Mostrar valores" : "Ocultar valores"}">${eyeSvg}</button>
+    </div>
+    <div class="cc-ov-grid">
+      <div class="cc-ov-col">
+        <small>Melhor cartão hoje <span class="cc-star">★</span></small>
+        <b>${melhor ? esc(melhor.nome) : "—"}</b>
+        <span>${melhor ? (melhor.diaFech ? `Fecha dia ${melhor.diaFech} · Melhor data de compra` : `Vence dia ${melhor.diaVenc}`) : "Adicione um cartão"}</span>
+      </div>
+      <div class="cc-ov-col">
+        <small>Total em faturas</small>
+        <b class="num">${maskVal(brl(totalFaturas), valoresOcultos)}</b>
+        <span>${cartoes.length} ${cartoes.length === 1 ? "cartão ativo" : "cartões ativos"}${qtdPagos ? ` · ${qtdPagos} ${qtdPagos === 1 ? "paga" : "pagas"}` : ""}</span>
+      </div>
+      <div class="cc-ov-col">
+        <small>${temLimite ? "Limite disponível total" : "Limite cadastrado"}</small>
+        <b class="num cc-pos">${temLimite ? maskVal(brl(totalLimDisp), valoresOcultos) : "Não informado"}</b>
+        <span>${temLimite ? `de ${maskVal(brl(totalLim), valoresOcultos)}` : "Edite um cartão para definir"}</span>
+      </div>
+    </div>
+  </div>`;
+
+  const addTile = `<button type="button" class="cc-add-tile" data-open-card-form="1">
+    <span class="cc-add-plus">+</span>
+    <b>Adicionar cartão</b>
+    <small>Defina banco, cor, limite e vencimento</small>
+  </button>`;
+
+  const cardsHtml = dadosLista.map(({ c, d, dNext, lim, disp, pct, cor }) => {
+    const isBest = melhor && melhor.id === c.id && key === mesAtualStr;
+    const isEditing = editing && editing.id === c.id;
+    const fechada = d.fech > 0 && key === mesAtualStr && diaHoje >= d.fech && diaHoje <= d.venc;
+    let statusTxt = d.badgeTxt;
+    if (d.paga) statusTxt = "Fatura paga ✓";
+    else if (isBest && !fechada && d.fech > 0) statusTxt = `Melhor p/ hoje · Fecha dia ${d.fech}`;
+    else if (d.fech > 0 && key === mesAtualStr && !fechada && d.fech - diaHoje > 0 && d.fech - diaHoje <= 7) {
+      statusTxt = `Aberta · Fecha em ${d.fech - diaHoje} ${d.fech - diaHoje === 1 ? "dia" : "dias"}`;
+    }
+
+    const barCls = pct >= 90 ? "high" : (pct >= 70 ? "mid" : "low");
+    const limitHtml = lim > 0
+      ? `<div class="cc-limit-wrap">
+          <div class="cc-bar"><i class="${barCls}" style="width:${pct}%"></i></div>
+          <div class="cc-lim-meta">
+            <span>${maskVal(brl(d.total), valoresOcultos)} de ${maskVal(brl(lim), valoresOcultos)} (${pct.toFixed(0)}%)</span>
+            <b class="cc-pos">Livre: ${maskVal(brl(disp), valoresOcultos)}</b>
+          </div>
+        </div>`
+      : `<div class="cc-lim-meta cc-lim-none"><span>Sem limite definido</span><button type="button" class="cc-link" data-sel-edit-card="${c.id}">Definir</button></div>`;
+
+    const payBtn = d.total > 0
+      ? (d.paga
+          ? `<button type="button" class="cc-btn undo" data-undo-fatura="${c.id}" title="Desfazer pagamento da fatura">Paga ✓</button>`
+          : `<button type="button" class="cc-btn pay" data-pay-fatura="${c.id}">Pagar</button>`)
+      : "";
+
+    const tlStep1 = d.paga ? "done" : (fechada ? "done" : "now");
+    const tlStep2 = d.paga ? "done" : (fechada ? "now" : "");
+    const tlStep3 = d.paga ? "done" : "";
+
+    const timelineHtml = `<div class="cc-tl">
+      <span class="cc-tl-step ${tlStep1}">● ${d.paga ? "Paga" : (fechada ? "Fechada" : "Aberta")}</span>
+      <span class="cc-tl-line"></span>
+      ${d.fech ? `<span class="cc-tl-step ${tlStep2}">Fecha ${d.fech}</span><span class="cc-tl-line"></span>` : ""}
+      <span class="cc-tl-step ${tlStep3}">Vence ${d.venc}</span>
+    </div>`;
+
+    const nextHtml = dNext.total > 0
+      ? `<div class="cc-next">Próx. mês (${nextMesCap}): <b class="num">${maskVal(brl(dNext.total), valoresOcultos)}</b></div>`
+      : `<div class="cc-next mute">Próx. mês (${nextMesCap}): ${maskVal("R$ 0,00", valoresOcultos)}</div>`;
+
+    return `<article class="cc-card${isEditing ? " editing" : ""}" style="--cc-color:${cor}">
+      <div class="cc-card-top">
+        <span class="cc-pill-name">${esc(c.nome)}</span>
+        <span class="cc-pill-status ${d.badgeCls}">${esc(statusTxt)}</span>
+      </div>
+      <div class="cc-card-body">
+        <div class="cc-val-row">
+          <div>
+            <div class="cc-amount num${d.total > 0 && !d.paga ? " cc-neg" : ""}">${maskVal(brl(d.total), valoresOcultos)}</div>
+            <div class="cc-sub">${d.paga ? "Fatura paga" : (d.total === 0 ? "Fatura zerada" : `Fatura atual · ${d.lancs.length} ${d.lancs.length === 1 ? "item" : "itens"}`)}</div>
+          </div>
+          <button type="button" class="cc-icon-btn" data-sel-edit-card="${c.id}" title="Editar cartão" aria-label="Editar cartão">✎</button>
+        </div>
+        ${nextHtml}
+        ${timelineHtml}
+        ${limitHtml}
+      </div>
+      <div class="cc-card-foot">
+        <button type="button" class="cc-btn add" data-add-gasto-card="${c.id}">+ Gasto</button>
+        ${payBtn}
+        <button type="button" class="cc-btn" data-ver-fatura="${c.id}">Ver compras</button>
+        <button type="button" class="del" data-rm-card="${c.id}" aria-label="Remover cartão" title="Remover cartão">×</button>
+      </div>
+    </article>`;
+  }).join("");
+
+  const formOpen = showCardForm || !!editing;
+  const corSel = editing ? cardCor(editing, 0) : CC_PALETTE[cartoes.length % CC_PALETTE.length];
+  const formHtml = formOpen
+    ? `<div class="cc-form" id="ccFormBox">
+        <div class="cc-form-head">
+          <b>${editing ? `Editar cartão · ${esc(editing.nome)}` : "Novo cartão de crédito"}</b>
+          <button type="button" class="cc-form-close" id="cancelEditCardBtn" aria-label="Fechar formulário">×</button>
+        </div>
+        <label for="ccNome">Nome do cartão</label>
+        <input id="ccNome" placeholder="Ex.: Nubank, Inter, Itaú" autocomplete="off" value="${editing ? esc(editing.nome) : ""}">
+        <div class="two">
+          <div>
+            <label for="ccLim">Limite total <small>(opcional)</small></label>
+            <input id="ccLim" placeholder="Ex.: 3000,00" inputmode="decimal" value="${editing && Number(editing.limite) > 0 ? Number(editing.limite).toFixed(2).replace(".", ",") : ""}">
+          </div>
+          <div>
+            <label for="ccVenc">Dia de vencimento</label>
+            <input id="ccVenc" type="number" min="1" max="31" value="${editing ? editing.diaVenc : 10}" inputmode="numeric">
+          </div>
+        </div>
+        <div class="two">
+          <div>
+            <label for="ccFech">Dia de fechamento <small>(opcional)</small></label>
+            <input id="ccFech" type="number" min="1" max="31" placeholder="Ex.: 16" value="${editing && editing.diaFech ? editing.diaFech : ""}" inputmode="numeric">
+          </div>
+          <div>
+            <label>Cor do cartão</label>
+            <div class="cc-swatches" id="ccSwatches">
+              ${CC_PALETTE.map(hex => `<button type="button" class="cc-sw${hex.toLowerCase() === corSel.toLowerCase() ? " on" : ""}" data-cc-cor="${hex}" style="background:${hex}" aria-label="Cor ${hex}"></button>`).join("")}
             </div>
+            <input type="hidden" id="ccCor" value="${corSel}">
           </div>
-          <div class="cc-actions" style="flex:none">
-            ${payBtn}
-            <button type="button" class="cc-btn" data-ver-fatura="${c.id}">Ver compras</button>
-            <button type="button" class="del" data-rm-card="${c.id}" aria-label="Remover cartão">×</button>
-          </div>
-        </div>`;
-      }).join("") + `</div>`
-    : `<div class='nl bad' style='margin-bottom:12px'>Nenhum cartão cadastrado ainda. Adicione o seu abaixo.</div>`;
+        </div>
+        <button class="save" id="addCartaoBtn">${editing ? "Salvar alterações" : "Salvar cartão"}</button>
+      </div>`
+    : "";
 
-  return `<p class='aj-p'>Acompanhe suas faturas de ${ref.toLocaleDateString("pt-BR", { month: "long" })}, toque em um cartão para editar ou cadastre um novo abaixo.</p>`
-    + listaCartoes
-    + `<label for='ccNome'>${editing ? "Editar nome do cartão" : "Adicionar cartão"}</label><input id='ccNome' placeholder='Ex.: Nubank, Inter' autocomplete='off' value='${editing ? esc(editing.nome) : ""}'>`
-    + `<div class='two'><div><label for='ccFech'>Dia de fechamento <small>(opcional)</small></label><input id='ccFech' type='number' min='1' max='31' placeholder='Ex.: 16' value='${editing && editing.diaFech ? editing.diaFech : ""}' inputmode='numeric'></div><div><label for='ccVenc'>Dia de pagamento</label><input id='ccVenc' type='number' min='1' max='31' value='${editing ? editing.diaVenc : 10}' inputmode='numeric'></div></div>`
-    + `<button class='save' id='addCartaoBtn'>${editing ? "Salvar alterações" : "Salvar cartão"}</button>`
-    + (editing ? `<button type='button' class='cancel' id='cancelEditCardBtn' style='margin-top:6px'>Cancelar edição</button>` : "");
+  return summaryHtml
+    + formHtml
+    + `<div class="cc-grid">${addTile}${cardsHtml}</div>`;
 }
 
 function backupHTML() {
@@ -1511,6 +1704,7 @@ function resumoHTML() {
 function abrirAj(t, cardToEditId = null) {
   ajTab = t;
   editCardId = t === "cartoes" ? cardToEditId : null;
+  showCardForm = false;
   renderAj();
   $("dlgAj").showModal();
   if (editCardId && $("ccNome")) {
@@ -1520,6 +1714,7 @@ function abrirAj(t, cardToEditId = null) {
 
 function renderAj() {
   document.querySelectorAll("#dlgAj .seg button").forEach(b => b.classList.toggle("on", b.dataset.t === ajTab));
+  $("dlgAj").classList.toggle("is-cartoes", ajTab === "cartoes");
   const B = $("ajBody");
   if (ajTab === "resumo") {
     B.innerHTML = resumoHTML();
@@ -1599,11 +1794,51 @@ $("ajBody").onclick = e => {
     $("fxcBtn").setAttribute("aria-expanded", "false");
   }
 
+  const ccEyeBtn = t.closest("[data-cc-eye]");
+  if (ccEyeBtn) {
+    let oculto = false;
+    try {
+      oculto = localStorage.getItem("hero_oculto") === "1";
+      localStorage.setItem("hero_oculto", oculto ? "0" : "1");
+    } catch (e) {}
+    render();
+    return;
+  }
+
+  if (t.closest("[data-open-card-form]")) {
+    editCardId = null;
+    showCardForm = true;
+    renderAj();
+    setTimeout(() => $("ccNome")?.focus(), 40);
+    return;
+  }
+
+  const swBtn = t.closest("[data-cc-cor]");
+  if (swBtn) {
+    const cor = swBtn.dataset.ccCor;
+    if ($("ccCor")) $("ccCor").value = cor;
+    document.querySelectorAll("#ccSwatches .cc-sw").forEach(b => b.classList.toggle("on", b.dataset.ccCor === cor));
+    return;
+  }
+
+  const addGastoBtn = t.closest("[data-add-gasto-card]");
+  if (addGastoBtn) {
+    const cid = addGastoBtn.dataset.addGastoCard;
+    $("dlgAj").close();
+    abrirDlg("out");
+    popularSelectCartoes(cid);
+    setTimeout(() => $("valor")?.focus(), 60);
+    return;
+  }
+
   if (t.closest("#addCartaoBtn")) {
     const nome = ($("ccNome").value || "").trim();
     const rawFech = parseInt($("ccFech")?.value, 10);
     const diaFech = rawFech >= 1 && rawFech <= 31 ? rawFech : 0;
     const diaVenc = Math.min(31, Math.max(1, parseInt($("ccVenc").value) || 10));
+    const limRaw = num2($("ccLim")?.value || "");
+    const limite = limRaw > 0 ? limRaw : 0;
+    const cor = ($("ccCor")?.value || "").trim();
     if (!nome) {
       $("ccNome").style.borderColor = "var(--out)";
       $("ccNome").focus();
@@ -1615,15 +1850,27 @@ $("ajBody").onclick = e => {
         const upd = { ...cartoes[idx], nome, diaVenc };
         if (diaFech) upd.diaFech = diaFech;
         else delete upd.diaFech;
+        if (limite > 0) upd.limite = limite;
+        else delete upd.limite;
+        if (cor) upd.cor = cor;
         cartoes[idx] = upd;
       }
       editCardId = null;
+      showCardForm = false;
       save();
       render();
       renderAj();
       showToast(`Cartão ${nome} atualizado`);
     } else {
-      cartoes.push({ id: "c" + Date.now(), nome, diaVenc, ...(diaFech ? { diaFech } : {}) });
+      cartoes.push({
+        id: "c" + Date.now(),
+        nome,
+        diaVenc,
+        ...(diaFech ? { diaFech } : {}),
+        ...(limite > 0 ? { limite } : {}),
+        ...(cor ? { cor } : {})
+      });
+      showCardForm = false;
       save();
       render();
       renderAj();
@@ -1634,6 +1881,7 @@ $("ajBody").onclick = e => {
 
   if (t.closest("#cancelEditCardBtn")) {
     editCardId = null;
+    showCardForm = false;
     renderAj();
     return;
   }
@@ -1671,8 +1919,9 @@ $("ajBody").onclick = e => {
   const selEditCard = t.closest("[data-sel-edit-card]");
   if (selEditCard) {
     editCardId = selEditCard.dataset.selEditCard;
+    showCardForm = true;
     renderAj();
-    $("ccNome")?.focus();
+    setTimeout(() => $("ccNome")?.focus(), 40);
     return;
   }
 
