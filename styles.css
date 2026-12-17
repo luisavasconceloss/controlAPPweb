@@ -1609,3 +1609,200 @@ textarea { line-height: 1.5; resize: vertical; }
   padding: 5px 11px;
   color: var(--muted, #64748b);
 }
+
+/* ===== Pipo - Assistente Offline ===== */
+.pipo-fab {
+  position: fixed;
+  right: max(18px, calc(50% - 262px));
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  width: 50px;
+  height: 50px;
+  padding: 3px;
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .18);
+  cursor: pointer;
+  z-index: 40;
+  overflow: hidden;
+  transition: transform .15s, border-color .15s;
+}
+.pipo-fab:active { transform: scale(.94); }
+.pipo-fab img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+dialog.pipo-dlg {
+  width: min(100%, 560px);
+  max-width: 560px;
+  max-height: 78vh;
+  margin: auto auto 0 auto;
+  padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 -10px 34px rgba(0, 0, 0, .24);
+}
+dialog.pipo-dlg[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+dialog.pipo-dlg::backdrop {
+  background: rgba(0, 0, 0, .42);
+  backdrop-filter: blur(2px);
+}
+
+.pipo-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  margin: 0 auto 2px;
+}
+.pipo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pipo-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pipo-avatar {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: var(--soft);
+  padding: 2px;
+}
+.pipo-brand strong {
+  display: block;
+  font: 800 17px/1.15 "Bricolage Grotesque", sans-serif;
+}
+.pipo-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--mute);
+}
+.pipo-close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pipo-chips {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.pipo-chips::-webkit-scrollbar { display: none; }
+.pipo-chip {
+  white-space: nowrap;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+  font: 500 13px/1.2 Figtree, sans-serif;
+  cursor: pointer;
+}
+
+.pipo-msgs {
+  flex: 1;
+  min-height: 165px;
+  max-height: 44vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0;
+}
+.pipo-msg {
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.42;
+  max-width: 88%;
+}
+.pipo-msg.user {
+  align-self: flex-end;
+  background: var(--btn);
+  color: #fff;
+}
+.pipo-msg.bot {
+  align-self: flex-start;
+  background: var(--soft);
+  color: var(--ink);
+}
+.pipo-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.pipo-btn-ok,
+.pipo-btn-edit {
+  padding: 7px 12px;
+  border-radius: 10px;
+  font: 600 13px/1.2 Figtree, sans-serif;
+  cursor: pointer;
+  border: 1px solid var(--line);
+}
+.pipo-btn-ok {
+  background: var(--in);
+  color: #fff;
+  border-color: var(--in);
+}
+.pipo-btn-edit {
+  background: var(--card);
+  color: var(--ink);
+}
+
+.pipo-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+}
+.pipo-form input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+  font: 400 14.5px/1.2 Figtree, sans-serif;
+}
+.pipo-send {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--btn);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}

@@ -149,6 +149,9 @@
   </div>
 </div>
 
+<button class="pipo-fab" id="pipoFab" type="button" aria-label="Abrir Pipo, assistente offline" title="Pipo">
+  <img src="pipo.png" alt="Pipo">
+</button>
 <button class="fab" id="abrir" aria-label="Adicionar" title="Adicionar">+</button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -223,5 +226,33 @@
 </dialog>
 
 <script src="app.js"></script>
+
+<dialog id="dlgPipo" class="pipo-dlg" aria-labelledby="pipoTitle">
+  <div class="pipo-handle" aria-hidden="true"></div>
+  <div class="pipo-head">
+    <div class="pipo-brand">
+      <img src="pipo.png" alt="Pipo" class="pipo-avatar">
+      <div>
+        <strong id="pipoTitle">Pipo</strong>
+        <span class="pipo-sub">Assistente Control · 100% offline</span>
+      </div>
+    </div>
+    <button type="button" class="pipo-close" id="pipoClose" aria-label="Fechar">✕</button>
+  </div>
+  <div class="pipo-chips">
+    <button type="button" class="pipo-chip" data-q="Quanto posso gastar hoje?">Quanto posso gastar?</button>
+    <button type="button" class="pipo-chip" data-q="Qual minha renda comprometida?">Renda comprometida</button>
+    <button type="button" class="pipo-chip" data-q="Simular compra">Simular compra</button>
+  </div>
+  <div class="pipo-msgs" id="pipoMsgs" role="log" aria-live="polite">
+    <div class="pipo-msg bot">Oi! Eu sou o <strong>Pipo</strong>. Toque em um atalho acima ou digite algo como <em>"almoço 38,90 nubank"</em>.</div>
+  </div>
+  <form class="pipo-form" id="pipoForm">
+    <input id="pipoInput" type="text" placeholder="Pergunte ou digite um gasto..." autocomplete="off">
+    <button type="submit" class="pipo-send" aria-label="Enviar">➤</button>
+  </form>
+</dialog>
+
+<script src="pipo.js"></script>
 </body>
 </html>
