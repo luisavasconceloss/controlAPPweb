@@ -1442,6 +1442,81 @@ function maskVal(txt, oculto) {
   return oculto ? "R$ ••••" : txt;
 }
 
+const CC_BRANDS = [
+  { id: "mastercard", label: "Mastercard" },
+  { id: "visa", label: "Visa" },
+  { id: "elo", label: "Elo" },
+  { id: "amex", label: "Amex" },
+  { id: "hipercard", label: "Hipercard" }
+];
+
+function normCardTxt(s) {
+  return String(s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+function detectarBandeira(nome) {
+  const n = normCardTxt(nome);
+  if (!n) return "";
+  // Menção explícita da bandeira primeiro
+  if (/\b(amex|american\s*express)\b/.test(n)) return "amex";
+  if (/\b(hipercard|hiper)\b/.test(n)) return "hipercard";
+  if (/\belo\b/.test(n)) return "elo";
+  if (/\b(mastercard|master)\b/.test(n)) return "mastercard";
+  if (/\bvisa\b/.test(n)) return "visa";
+  // Bancos / emissores comuns no Brasil
+  if (/\b(nubank|roxinho|inter|c6|c6bank|neon|picpay|pagbank|pagseguro|mercadopago|mercado\s*pago|will|digio|pan|original|bs2|bmg|btg|modal|stone|ton|cora|next)\b/.test(n) || /^nu\b/.test(n)) {
+    return "mastercard";
+  }
+  if (/\b(bb|banco\s*do\s*brasil|ourocard|xp|rico|clear|itau|bradesco|santander|caixa|cef|sicoob|sicredi|banrisul|safra|bv|votorantim|porto\s*seguro|portoseguro|azul|smiles|latam|tap)\b/.test(n)) {
+    return "visa";
+  }
+  return "";
+}
+
+function bandeiraSVG(bandeira, mini = false) {
+  const b = String(bandeira || "").toLowerCase();
+  const cls = mini ? "cc-br-svg mini" : "cc-br-svg";
+  if (b === "mastercard") {
+    return `<svg class="${cls}" viewBox="0 0 40 24" aria-label="Mastercard" role="img">
+      <circle cx="15" cy="12" r="9.5" fill="#EB001B"/>
+      <circle cx="25" cy="12" r="9.5" fill="#F79E1B"/>
+      <path d="M20 4.35a9.48 9.48 0 0 1 0 15.3 9.48 9.48 0 0 1 0-15.3z" fill="#FF5F00"/>
+    </svg>`;
+  }
+  if (b === "visa") {
+    return `<svg class="${cls} visa" viewBox="0 0 48 20" aria-label="Visa" role="img">
+      <text x="24" y="15.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-style="italic" font-size="16" letter-spacing="0.5" fill="#1434CB">VISA</text>
+    </svg>`;
+  }
+  if (b === "elo") {
+    return `<svg class="${cls} elo" viewBox="0 0 44 20" aria-label="Elo" role="img">
+      <rect width="44" height="20" rx="4" fill="#111827"/>
+      <circle cx="10.5" cy="10" r="4.5" fill="none" stroke="#FBBF24" stroke-width="2" stroke-dasharray="10 19"/>
+      <circle cx="10.5" cy="10" r="4.5" fill="none" stroke="#EF4444" stroke-width="2" stroke-dasharray="9 20" stroke-dashoffset="-10"/>
+      <circle cx="10.5" cy="10" r="4.5" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="9 20" stroke-dashoffset="-19"/>
+      <text x="28" y="14" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="11.5" fill="#FFFFFF">elo</text>
+    </svg>`;
+  }
+  if (b === "amex") {
+    return `<svg class="${cls} amex" viewBox="0 0 44 20" aria-label="Amex" role="img">
+      <rect width="44" height="20" rx="3" fill="#016FD0"/>
+      <text x="22" y="13.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="9.5" letter-spacing="0.4" fill="#FFFFFF">AMEX</text>
+    </svg>`;
+  }
+  if (b === "hipercard") {
+    return `<svg class="${cls} hiper" viewBox="0 0 54 20" aria-label="Hipercard" role="img">
+      <rect width="54" height="20" rx="4" fill="#B3131B"/>
+      <text x="27" y="13.2" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-style="italic" font-size="8.6" fill="#FFFFFF">Hipercard</text>
+    </svg>`;
+  }
+  return "";
+}
+
+
 function cartoesHTML() {
   const editing = editCardId ? cardById(editCardId) : null;
   if (editCardId && !editing) editCardId = null;
@@ -1556,7 +1631,10 @@ function cartoesHTML() {
     return `<article class="cc-card${isEditing ? " editing" : ""}" style="--cc-color:${cor}">
       <div class="cc-card-top">
         <span class="cc-pill-name">${esc(c.nome)}</span>
-        <span class="cc-pill-status ${d.badgeCls}">${esc(statusTxt)}</span>
+        <div class="cc-top-right">
+          ${(() => { const bd = c.bandeira || detectarBandeira(c.nome); return bd ? `<span class="cc-brand-badge" title="${bd.toUpperCase()}">${bandeiraSVG(bd)}</span>` : ""; })()}
+          <span class="cc-pill-status ${d.badgeCls}">${esc(statusTxt)}</span>
+        </div>
       </div>
       <div class="cc-card-body">
         <div class="cc-val-row">
@@ -1581,6 +1659,7 @@ function cartoesHTML() {
 
   const formOpen = showCardForm || !!editing;
   const corSel = editing ? cardCor(editing, 0) : CC_PALETTE[cartoes.length % CC_PALETTE.length];
+  const bandeiraSel = editing ? (editing.bandeira || detectarBandeira(editing.nome) || "") : "";
   const formHtml = formOpen
     ? `<div class="cc-form" id="ccFormBox">
         <div class="cc-form-head">
@@ -1611,6 +1690,14 @@ function cartoesHTML() {
             </div>
             <input type="hidden" id="ccCor" value="${corSel}">
           </div>
+        </div>
+        <div class="cc-brand-field">
+          <label>Bandeira <small id="ccBrandHint">(detectada pelo nome ou escolha abaixo)</small></label>
+          <div class="cc-brands" id="ccBrands">
+            ${CC_BRANDS.map(b => `<button type="button" class="cc-br-btn${bandeiraSel === b.id ? " on" : ""}" data-cc-brand="${b.id}" title="${b.label}">${bandeiraSVG(b.id, true)}<span>${b.label === "Mastercard" ? "Master" : b.label}</span></button>`).join("")}
+            <button type="button" class="cc-br-btn none${!bandeiraSel ? " on" : ""}" data-cc-brand="" title="Sem bandeira">Sem</button>
+          </div>
+          <input type="hidden" id="ccBandeira" value="${bandeiraSel}" data-manual="${editing && editing.bandeira ? "1" : "0"}">
         </div>
         <button class="save" id="addCartaoBtn">${editing ? "Salvar alterações" : "Salvar cartão"}</button>
       </div>`
@@ -1821,6 +1908,20 @@ $("ajBody").onclick = e => {
     return;
   }
 
+  const brBtn = t.closest("[data-cc-brand]");
+  if (brBtn) {
+    const bd = brBtn.dataset.ccBrand || "";
+    const inp = $("ccBandeira");
+    if (inp) {
+      inp.value = bd;
+      inp.dataset.manual = "1";
+    }
+    document.querySelectorAll("#ccBrands .cc-br-btn").forEach(b => b.classList.toggle("on", (b.dataset.ccBrand || "") === bd));
+    const hint = $("ccBrandHint");
+    if (hint) hint.textContent = bd ? "(selecionada manualmente)" : "(sem bandeira)";
+    return;
+  }
+
   const addGastoBtn = t.closest("[data-add-gasto-card]");
   if (addGastoBtn) {
     const cid = addGastoBtn.dataset.addGastoCard;
@@ -1839,6 +1940,8 @@ $("ajBody").onclick = e => {
     const limRaw = num2($("ccLim")?.value || "");
     const limite = limRaw > 0 ? limRaw : 0;
     const cor = ($("ccCor")?.value || "").trim();
+    const bdInp = $("ccBandeira");
+    const bandeira = bdInp ? (bdInp.value || "").trim() : detectarBandeira(nome);
     if (!nome) {
       $("ccNome").style.borderColor = "var(--out)";
       $("ccNome").focus();
@@ -1853,6 +1956,8 @@ $("ajBody").onclick = e => {
         if (limite > 0) upd.limite = limite;
         else delete upd.limite;
         if (cor) upd.cor = cor;
+        if (bandeira) upd.bandeira = bandeira;
+        else delete upd.bandeira;
         cartoes[idx] = upd;
       }
       editCardId = null;
@@ -1868,7 +1973,8 @@ $("ajBody").onclick = e => {
         diaVenc,
         ...(diaFech ? { diaFech } : {}),
         ...(limite > 0 ? { limite } : {}),
-        ...(cor ? { cor } : {})
+        ...(cor ? { cor } : {}),
+        ...(bandeira ? { bandeira } : {})
       });
       showCardForm = false;
       save();
@@ -2042,6 +2148,19 @@ $("ajBody").onclick = e => {
     $("bkFile").click();
   }
 };
+
+
+$("ajBody").addEventListener("input", e => {
+  if (e.target && e.target.id === "ccNome") {
+    const bdInp = $("ccBandeira");
+    if (!bdInp || bdInp.dataset.manual === "1") return;
+    const det = detectarBandeira(e.target.value);
+    bdInp.value = det;
+    document.querySelectorAll("#ccBrands .cc-br-btn").forEach(b => b.classList.toggle("on", (b.dataset.ccBrand || "") === det));
+    const hint = $("ccBrandHint");
+    if (hint) hint.textContent = det ? `(detectada: ${det.toUpperCase()})` : "(detectada pelo nome ou escolha abaixo)";
+  }
+});
 
 $("ajBody").addEventListener("change", e => {
   const f = e.target.files && e.target.files[0];
